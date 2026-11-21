@@ -4,13 +4,13 @@
 #   ./install.sh                    display fonts + the iOS-style emoji font
 #   ./install.sh --no-emoji         display fonts only
 #   ./install.sh --uninstall        remove everything this script installed
-#   curl -fsSL https://gitlab.eshayat.com/eshayat/fonts/-/raw/main/install.sh | bash
+#   curl -fsSL https://gitlab.eshayat.com/eshayat/omarchy-fonts/-/raw/main/install.sh | bash
 #
 # Fonts go to ~/.local/share/fonts, the emoji font to ~/.local/share/fonts/ios-emoji together with a fontconfig
 # rule (~/.config/fontconfig/conf.d/01-ios-emoji.conf) that makes it the emoji font everywhere.
 set -euo pipefail
 
-REPO_URL="${FONTS_REPO_URL:-https://gitlab.eshayat.com/eshayat/fonts.git}"
+REPO_URL="${FONTS_REPO_URL:-https://gitlab.eshayat.com/eshayat/omarchy-fonts.git}"
 FONT_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/fonts"
 CONF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/fontconfig/conf.d"
 EMOJI_DIR="$FONT_DIR/ios-emoji"

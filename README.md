@@ -1,4 +1,4 @@
-# fonts
+# omarchy-fonts
 
 ESH's personal font collection, installed per user.
 
@@ -18,13 +18,13 @@ and the other emoji families, so every app shows the same emoji as an iPhone.
 ## Install
 
 ```bash
-curl -fsSL https://gitlab.eshayat.com/eshayat/fonts/-/raw/main/install.sh | bash
+curl -fsSL https://gitlab.eshayat.com/eshayat/omarchy-fonts/-/raw/main/install.sh | bash
 ```
 
 or from a checkout:
 
 ```bash
-git clone https://gitlab.eshayat.com/eshayat/fonts.git && cd fonts && ./install.sh
+git clone https://gitlab.eshayat.com/eshayat/omarchy-fonts.git && cd omarchy-fonts && ./install.sh
 ```
 
 Options: `--no-emoji` installs only the display fonts, `--uninstall` removes everything the script installed.
