@@ -21,29 +21,28 @@ mkdir -p "$STATE_DIR"
 exec 9<"$STATE_DIR"
 flock -x 9
 
-fingerprint() {
-  local checksum
-  checksum="$(sha256sum < "$1")" || return 1
-  printf '%s\n%s\n' "$2" "$checksum"
-}
+checksum() { sha256sum < "$1"; }
 
+# A record is the installed path followed by the checksums it may have. During an upgrade it lists both the
+# old and the new one, so an interrupted run never leaves a file this installer no longer recognises.
 owns_file() {
-  local dst="$1" record="$2" current
+  local dst="$1" record="$2" current recorded
   [[ -f $dst && ! -L $dst && -f $record ]] || return 1
-  current="$(fingerprint "$dst" "$dst")" || return 1
-  [[ $current == "$(<"$record")" ]]
+  current="$(checksum "$dst")" || return 1
+  { read -r -d '' recorded || true; } < "$record"
+  [[ $recorded == "$dst"$'\n'* ]] || return 1
+  [[ $'\n'"${recorded#"$dst"$'\n'}"$'\n' == *$'\n'"$current"$'\n'* ]]
 }
 
 install_managed() (
-  local src="$1" dst="$2" record="$STATE_DIR/${2##*/}" staged="" record_tmp=""
-  local replace=0
+  local src="$1" dst="$2" record="$STATE_DIR/${2##*/}" staged="" record_tmp="" old="" new
   if [[ -e $dst || -L $dst ]]; then
     if ! owns_file "$dst" "$record"; then
       printf 'fonts: keeping existing or modified file %s\n' "$dst" >&2
       return 0
     fi
     cmp -s "$src" "$dst" && return 0
-    replace=1
+    old="$(checksum "$dst")"
   fi
 
   trap '[[ -z $staged ]] || rm -f -- "$staged"; [[ -z $record_tmp ]] || rm -f -- "$record_tmp"' EXIT
@@ -51,13 +50,14 @@ install_managed() (
   staged="$(mktemp -- "$(dirname "$dst")/.omarchy-fonts.XXXXXX")"
   record_tmp="$(mktemp -- "$STATE_DIR/.record.XXXXXX")"
   install -m 644 -- "$src" "$staged"
-  fingerprint "$staged" "$dst" > "$record_tmp"
-  if (( replace )); then
+  new="$(checksum "$staged")"
+  printf '%s\n' "$dst" ${old:+"$old"} "$new" > "$record_tmp"
+  mv -T -- "$record_tmp" "$record"
+  if [[ -n $old ]]; then
     mv -T -- "$staged" "$dst"
   else
     ln -T -- "$staged" "$dst"
   fi
-  mv -T -- "$record_tmp" "$record"
   printf 'fonts: installed %s\n' "$dst"
 )
 
@@ -67,12 +67,16 @@ uninstall_managed() {
     rm -f -- "$dst" "$record"
   elif [[ -e $dst || -L $dst ]]; then
     printf 'fonts: keeping untracked or modified file %s\n' "$dst" >&2
+  else
+    # already gone: forget it, so a copy the user adds later is not taken for ours
+    rm -f -- "$record"
   fi
 }
 
 if [ "${1:-}" = "--uninstall" ]; then
   for f in "${DISPLAY_FONTS[@]}"; do uninstall_managed "$FONT_DIR/$f"; done
   uninstall_managed "$EMOJI_DIR/iOS-Emoji.ttf"
+  rmdir -- "$EMOJI_DIR" 2>/dev/null || true
   uninstall_managed "$CONF_DIR/01-ios-emoji.conf"
   fc-cache -f >/dev/null 2>&1 || true
   exit 0
