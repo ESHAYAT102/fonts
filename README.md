@@ -27,7 +27,9 @@ or from a checkout:
 git clone https://get.eshayat.com/omarchy-fonts.git && cd omarchy-fonts && ./install.sh
 ```
 
-Options: `--no-emoji` installs only the display fonts, `--uninstall` removes everything the script installed.
+Options: `--no-emoji` installs only the display fonts. `--uninstall` removes unchanged files recorded
+by the installer. Pre-existing files, modified files, and files from older installers without a record
+are kept.
 
 Fonts land in `~/.local/share/fonts`, the emoji font in `~/.local/share/fonts/ios-emoji`, the rule in
 `~/.config/fontconfig/conf.d/01-ios-emoji.conf`, and the font cache is refreshed.
